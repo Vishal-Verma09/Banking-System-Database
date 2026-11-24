@@ -361,6 +361,43 @@ from accounts
 group by branchid 
 order by total_balance desc limit 1;
 
+-- which branch handles the most transactions
+-- using joins and finding the values
+
+select branchname,A.ACCOUNTID,count(T.Transactionid) as Total_Transactions
+from accounts as A
+join branches as B 
+on A.BRANCHID= B.BRANCHID
+join transactions as T
+on A.ACCOUNTID = T.ACCOUNTID
+group by branchname,A.ACCOUNTID
+order by Total_Transactions desc limit 1;
+
+
+-- Account with Max Transactions
+
+select ACCOUNTID, count(*) as total_transaction
+from transactions 
+group by ACCOUNTID
+order by total_transaction desc 
+limit 1;
+
+select branchid 
+from accounts 
+where accountid = 1003;
+
+select * from accounts;
+select * from branches;
+
+-- which branch has the highest loan exposure?
+
+select B.branchname,count(l.loan) as number_of_loan
+
+
+
+
+
+
 
 
 

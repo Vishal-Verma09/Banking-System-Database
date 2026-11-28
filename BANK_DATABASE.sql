@@ -392,6 +392,115 @@ select * from branches;
 -- which branch has the highest loan exposure?
 
 select B.branchname,count(l.loan) as number_of_loan
+from branches as b join accounts as a
+on b.brachid = a.branchid 
+join customers as c
+on a.customerid = c.customerid
+join loans as l
+on c.customerid = l.customerid
+group by B.branchname
+order by number_of_loan desc;
+
+-- apsent query remaining--------------------------------------------------------------
+
+
+
+
+-- end--------------------------------------------------------------------------------------------------
+-- windows funtions
+-- RANK() & DENSE_RANK() & OVER()
+
+select loanid,loanamount,Rank() over(order by loanamount desc) as loan_rank 
+from loans;
+
+
+
+select TRANSACTIONid,amount,
+RANK() OVER(ORDER BY AMOUNT DESC) AS TRANSACTION_RANK,
+DENSE_RANK() OVER (ORDER BY AMOUNT DESC) AS 
+TRANSACTION_DENSE_RANK
+FROM TRANSACTIONS;
+
+
+
+
+select 
+TRANSACTIONtype,
+amount,
+RANK() OVER(ORDER BY AMOUNT DESC) 
+AS TRANSACTION_RANK,
+DENSE_RANK() OVER (PARTITION BY TRANSACTIONTYPE  ORDER BY AMOUNT DESC) 
+AS TRANSACTION_RANK
+FROM TRANSACTIONS;
+
+-- ROW_NUMBER
+SELECT LOANID, CUSTOMERID,LOANAMOUNT,
+ROW_NUMBER() OVER(ORDER BY LOANAMOUNT DESC ) AS RUNNING_TOTAL 
+FROM LOANS;
+
+
+-- SUM()
+SELECT LOANID,CUSTOMERID,LOANAMOUNT,
+SUM(LOANAMOUNT) OVER (ORDER BY LOANAMOUNT DESC) AS RUNNING_TOTAL
+FROM LOANS ;
+
+SELECT LOANID,CUSTOMERID,LOANAMOUNT,
+SUM(LOANAMOUNT) OVER ( partition by CUSTOMERID ORDER BY LOANAMOUNT DESC) AS RUNNING_TOTAL
+FROM LOANS;
+
+-- LAG()
+SELECT LOANID,CUSTOMERID,LOANAMOUNT,
+LAG(LOANAMOUNT) OVER (ORDER BY LOANAMOUNT DESC) AS PREVIOUS_LOAN_AMOUNT
+FROM LOANS ;
+-- LEAD
+SELECT LOANID,CUSTOMERID,LOANAMOUNT,
+LEAD(LOANAMOUNT) OVER (ORDER BY LOANAMOUNT DESC) AS PREVIOUS_LOAN_AMOUNT
+FROM LOANS ;
+
+
+-- INNER JOINS
+
+SELECT C.CUSTOMERID,FIRSTNAME,ACCOUNTTYPE,BALANANCE
+FROM CUSTOMERS AS C
+JOIN ACCOUNTS AS A
+ON C.CUSTOMERID = A.CUSTOMERID;
+
+-- LEFT JOINS
+SELECT BRANCHNAME ,COUNT(ACCOUNTID) AS TOTAL_ACCOUNTS
+FROM ACCOUNTS
+LEFT JOIN 
+BRANCHES 
+ON BRANCHES.BRANCHID  = ACCOUNTS.BRANCHID
+GROUP BY BRANCHNAME;
+
+SELECT BRANCHNAME ,COUNT(ACCOUNTID) AS TOTAL_ACCOUNTS
+FROM BRANCHES
+LEFT JOIN 
+ACCOUNTS
+ON BRANCHES.BRANCHID  = ACCOUNTS.BRANCHID
+GROUP BY BRANCHNAME;
+
+-- RIGHT JOIN
+SELECT BRANCHNAME,COUNT(ACCOUNTID) AS TOTAL_ACCOUNTS
+FROM BRANCHES 
+RIGHT JOIN 
+ACCOUNTS
+ON BRANCHES.BRANCHID  = ACCOUNTS.BRANCHID
+GROUP BY BRANCHNAME;
+
+-- like operator 
+
+select * from customers
+where firstname like 'a%';
+
+select * from customers
+where firstname like '%ee%';
+
+select * from customers
+where firstname like '_a%';
+
+select * from customers
+where firstname like '%a_';
 
 
 

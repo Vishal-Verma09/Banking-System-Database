@@ -448,24 +448,24 @@ SELECT LOANID,CUSTOMERID,LOANAMOUNT,
 SUM(LOANAMOUNT) OVER ( partition by CUSTOMERID ORDER BY LOANAMOUNT DESC) AS RUNNING_TOTAL
 FROM LOANS;
 
--- LAG()
+-- LAG()-----------------------------------------------------------------------------------------------------------------------------------------
 SELECT LOANID,CUSTOMERID,LOANAMOUNT,
 LAG(LOANAMOUNT) OVER (ORDER BY LOANAMOUNT DESC) AS PREVIOUS_LOAN_AMOUNT
 FROM LOANS ;
--- LEAD
+-- LEAD----------------------------------------------------------------------------------------------------------------------------------------
 SELECT LOANID,CUSTOMERID,LOANAMOUNT,
 LEAD(LOANAMOUNT) OVER (ORDER BY LOANAMOUNT DESC) AS PREVIOUS_LOAN_AMOUNT
 FROM LOANS ;
 
 
--- INNER JOINS
+-- INNER JOINS----------------------------------------------------------------------------------------------------------------------------------
 
 SELECT C.CUSTOMERID,FIRSTNAME,ACCOUNTTYPE,BALANANCE
 FROM CUSTOMERS AS C
 JOIN ACCOUNTS AS A
 ON C.CUSTOMERID = A.CUSTOMERID;
 
--- LEFT JOINS
+-- LEFT JOINS-------------------------------------------------------------------------------------------------------------------------------------
 SELECT BRANCHNAME ,COUNT(ACCOUNTID) AS TOTAL_ACCOUNTS
 FROM ACCOUNTS
 LEFT JOIN 
@@ -488,7 +488,7 @@ ACCOUNTS
 ON BRANCHES.BRANCHID  = ACCOUNTS.BRANCHID
 GROUP BY BRANCHNAME;
 
--- like operator 
+-- like operator ---------------------------------------------------------------------------------------------------------------------------------
 
 select * from customers
 where firstname like 'a%';
@@ -502,9 +502,97 @@ where firstname like '_a%';
 select * from customers
 where firstname like '%a_';
 
+-- VIEWS
+
+select customerid , firstname ,lastname
+from customers;
+
+create view customer_details as 
+select customerid ,concat(firstname," ",lastname) as full_name,email,phone from customers;
+
+select * from customer_details;
+
+-- customer_accounts-view
+
+create view customer_accounts as
+select c.customerid ,concat( );
+
+
+-- customer - accounts summary-----------------------------------------------------------------------------------------------------------------------------------
+
+create view customer_account_summary as
+select c.customerid,
+concat(coalesce(c.firstname,"")," ",coalesce(c.lastname,"")) as customer_name,
+count(a.accountid) as total_accounts,
+coalesce(sum(a.balanance),0) as total_balance,
+coalesce(round(avg(a.balanance),2),0) as average_balance
+from customers as c
+left join accounts as a 
+on a.customerid = c.customerid
+group by  c.customerid,c.firstname,c.lastname;
+
+select * from customer_account_summary;
+
+
+-- customers with total balance greater than 50000
+select * from customer_account_summary 
+where total_balance >50000;
+
+-- high valued cusomters
+select  * from customer_account_summary
+order by total_balance desc
+;
+-- top 3 customers
+select  * from customer_account_summary
+order by total_balance desc limit 3
+;
+
+-- transaction_summary
+
+create view transaction_summary as 
+select transactiontype,count(transactionid) as total_transactions,
+coalesce(sum(amount),0) as total_amount,
+coalesce(avg(amount),0) as average_amount,
+coalesce(max(amount),0) as maximum_amount,
+coalesce(min(amount),0) as manimum_amount
+from transactions
+group by transactiontype;
+
+
+-- branch analysis
+
+CREATE VIEW branch_performance AS
+SELECT 
+    b.branchid,
+    b.branchname,
+    COUNT(a.accountid) AS total_accounts,
+    COALESCE(SUM(a.balanance), 0) AS total_balance,
+    COALESCE(AVG(a.balanance), 0) AS average_balance
+FROM branches AS b
+LEFT JOIN accounts AS a
+    ON b.branchid = a.branchid
+GROUP BY b.branchid, b.branchname;
 
 
 
+-- LOAN --------------------------
+create view loan_summary as 
+select c.customerid,
+concat(coalesce(c.firstname,"")," ",coalesce(c.lastname,"")) as customer_name,
+count(l.loanid) as total_loans,
+coalesce(sum(l.loanamount),0) as total_loan_amount,
+coalesce(round(avg(l.loanamount),2),0) as average_loan_amount,
+coalesce(avg(l.interestrate),0) as average_interest_rate
+from customers c 
+join loans l
+on c.customerid = l.customerid
+group by c.customerid,c.firstname,c.lastname;
+
+drop view loan_summary;
+
+
+
+------------------------------------------------------------------------------------------------------------------------------------------------------------
 
 
 

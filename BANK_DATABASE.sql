@@ -591,6 +591,70 @@ group by c.customerid,c.firstname,c.lastname;
 drop view loan_summary;
 
 
+select * from accounts
+where balanance > (select avg(balanance) from accounts);
+-- abovr average
+select * from customers
+where customerid in ( select customerid from accounts where balanance > (select avg(balanance) from accounts));
+
+-- account with maximum balance 
+
+select * from accounts where balanance = (select max(balanance) from accounts);
+
+select * from branches where branchid = (select branchid from accounts where balanance = ( select max(balanance) from accounts));
+
+
+
+select * from accounts 
+where balanance < ( select avg(balanance) from accounts);
+
+-- customers having loans 
+-- customer with loans
+select * from customers where customerid in ( select customerid from loans);
+-- customers without loans
+select * from customers where customerid not in ( select customerid from loans);
+
+
+-- customers with more than one loans
+select * from customers
+where customerid in ( select customerid  from loans group by customerid having count(loanid)>1);
+
+
+-- loan with above average loan - amount
+select * from loans where loanamount > ( select avg( loanamount) from loans);
+
+
+-- loans with above average interest -rate 
+
+select * from  loans where interestrate > ( select avg( interestrate) from loans);
+
+-- accounts belonging to customers with loans
+
+select * from accounts where customerid in ( select customerid from loans);
+
+-- accounts who has greated than the average balance of account of the same customer
+select a.customerid ,a.accountid , a.balanance from accounts as a 
+where balanance > ( select avg( a1.balanance)
+from accounts a1
+where a.customerid = a1.customerid);
+
+
+-- customer with atleast one account and account
+ select c.customerid,c.firstname,c.lastname
+ from customers as c 
+ where exists ( select 1 from accounts as a where a.customerid = c.customerid)
+ and exists ( select 1 from loans as  l where l.customerid = c.customerid);
+ 
+ -- customers total balance is above customer balance 
+ 
+ select * from customer_account_summary
+ where total_balanance > ( select avg(total_balanance) from customer_account_summary);
+ 
+ 
+ 
+ 
+
+
 
 ------------------------------------------------------------------------------------------------------------------------------------------------------------
 
